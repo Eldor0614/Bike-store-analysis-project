@@ -84,7 +84,7 @@ END
 
 --4. --Returns total spend, orders, and most bought items
 
-ALTER PROCEDURE sp_GetCustomerProfile @customerid INT AS 
+CREATE OR ALTER PROCEDURE sp_GetCustomerProfile @customerid INT AS 
 BEGIN
 Select 
 	o.order_id, 

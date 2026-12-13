@@ -1,102 +1,88 @@
-# Sales Data Analysis – SQL Business Intelligence Project
+# 🚲 Bike Store Sales Analysis
 
-## Project Overview
-This project implements a Business Intelligence (BI) solution using **SQL Server** for a retail bike sales company.
-The goal is to transform raw transactional data into actionable business insights through
-a structured data model, KPI-focused views, and reusable stored procedures.
+![SQL Server](https://img.shields.io/badge/SQL%20Server-T--SQL-CC2927?logo=microsoftsqlserver&logoColor=white)
+![Focus](https://img.shields.io/badge/focus-Business%20Intelligence-2AABEE)
 
-The project simulates a real-world analytics workflow, starting from schema design and data ingestion
-to performance reporting and decision support.
+A Business Intelligence project on **SQL Server** for a retail bike chain: a normalized sales database, KPI views
+for management reporting, and parameterized stored procedures for repeatable analysis.
 
+![Database schema](images/schema.png)
 
-![Database Schema](images/schema.png)
+## Overview
 
-**Description:**  
-This ER diagram represents the normalized relational database schema for the Bike Store sales system.  
-The schema is designed to support transactional sales analysis, inventory tracking, and staff performance reporting.
+The project follows a real analytics workflow, from schema design and data loading to KPI reporting and decision
+support. It answers questions such as:
 
----
+- Which stores bring the most revenue, and what is their average order value?
+- Which products and categories sell best?
+- Which items are about to run out of stock in each store?
+- How does each staff member contribute to sales?
+- How do sales compare year over year?
 
-## Project Objectives
-- Build a normalized relational database for retail sales data
-- Load and transform CSV-based data using bulk insert techniques
-- Design KPI-driven SQL views for reporting and analytics
-- Implement stored procedures to support reusable and automated analysis
-- Enable management-level insights for sales, inventory, staff, and regional performance
+## Data model
 
----
+Two schemas, normalized:
 
-## Dataset
-The dataset represents a bike retail chain and includes the following entities:
-- Sales and Orders
-- Order Items
-- Customers
-- Products
-- Stores
-- Inventory (Stocks)
-- Staff
-- Brands and Categories
+| Schema | Tables |
+|---|---|
+| `Sales` | `orders`, `order_items`, `customers`, `staffs`, `stores` |
+| `Product` | `products`, `categories`, `brands`, `stocks` |
 
-**Note:**  
-The dataset included in this repository is a **sample dataset** used to demonstrate the data model
-and SQL logic. Full production data is excluded for confidentiality reasons.
+Data is loaded from CSV files with `BULK INSERT`. The repository includes a sample of the data
+([`data/sample_sales_data.csv`](data/sample_sales_data.csv)) to show the format; the full dataset is not included.
 
----
+## KPI views
 
-## KPIs & Analytical Views
+| View | What it shows |
+|---|---|
+| `vw_StoreSalesSummary` | Revenue, number of orders and average order value (AOV) per store |
+| `vw_TopSellingProducts` | Products ranked by total revenue (`DENSE_RANK`) |
+| `vw_SalesByCategory` | Sales volume and margin by category |
+| `vw_InventoryStatus` | Items running low on stock |
+| `vw_StaffPerformance` | Orders handled and revenue per staff member |
+| `vw_RegionalTrends` | Revenue trends by city and region |
 
-### Store Performance
-- **vw_StoreSalesSummary**  
-  Revenue, number of orders, and Average Order Value (AOV) per store
+Definitions and business use of every KPI: [docs/kpi_description.md](docs/kpi_description.md).
 
-### Product Performance
-- **vw_TopSellingProducts**  
-  Products ranked by total sales revenue
-- **vw_SalesByCategory**  
-  Sales volume and margin by product category
+## Stored procedures
 
-### Inventory Monitoring
-- **vw_InventoryStatus**  
-  Identification of items running low on stock
+| Procedure | What it returns |
+|---|---|
+| `sp_CalculateStoreKPI @store_id` | Revenue and AOV, plus each staff member's revenue and share of the store's revenue |
+| `sp_GenerateRestockList @StoreID` | Restocking list of low-stock items for a store |
+| `sp_CompareSalesYearOverYear` | Revenue by year and the change from the year before (`LAG`) |
+| `sp_GetCustomerProfile @customerid` | Total spend, order count and most purchased products of a customer |
 
-### Staff Performance
-- **vw_StaffPerformance**  
-  Orders handled and revenue generated per staff member
+## Techniques used
 
-### Regional Analysis
-- **vw_RegionalTrends**  
-  Revenue trends by city or region
+- Normalized relational schema with primary and foreign keys
+- `BULK INSERT` for CSV ingestion
+- CTEs, window functions (`DENSE_RANK`, `LAG`, `SUM … OVER (PARTITION BY …)`), joins and aggregations
+- Reusable views and parameterized stored procedures for dashboards and reports
 
----
+## Repository structure
 
-## Stored Procedures
+```
+sql/
+  01_create_tables.sql       database, schemas and tables
+  02_bulk_insert_data.sql    loading the CSV files
+  03_views_kpi.sql           KPI views
+  04_stored_procedures.sql   stored procedures
+data/sample_sales_data.csv   sample of the data
+docs/kpi_description.md      KPI definitions and business use
+images/schema.png            database schema
+```
 
-- **sp_CalculateStoreKPI**  
-  Returns a complete KPI breakdown for a given store ID
-- **sp_GenerateRestockList**  
-  Generates a restocking list of low-stock items per store
-- **sp_CompareSalesYearOverYear**  
-  Compares sales performance between two selected years
-- **sp_GetCustomerProfile**  
-  Returns customer-level metrics including total spend, order count, and most purchased products
+## How to run
 
-These procedures are designed to support dashboards, reporting tools, and automation workflows.
+1. Open SQL Server Management Studio (SQL Server 2016 or later).
+2. Run `sql/01_create_tables.sql` to create the `Bike_Store` database and its tables.
+3. In `sql/02_bulk_insert_data.sql`, change the CSV paths to where your files are, then run it.
+4. Run `sql/03_views_kpi.sql` and `sql/04_stored_procedures.sql`. Run each `CREATE VIEW` and
+   `CREATE PROCEDURE` as its own batch (select it and press F5).
+5. Query a view, for example `SELECT * FROM vw_StoreSalesSummary;`, or run a procedure:
+   `EXEC sp_CalculateStoreKPI @store_id = 1;`
 
----
+## Author
 
-## Technical Highlights
-- SQL Server–based implementation
-- Normalized relational schema
-- BULK INSERT for CSV data ingestion
-- Extensive use of:
-  - JOINs
-  - CTEs
-  - Window functions
-  - Aggregations
-- Business-oriented KPI design
-- Reusable and parameterized stored procedures
-
----
-
-## Repository Structure
-
+Eldor Ravshanov · [GitHub](https://github.com/Eldor0614)
